@@ -1,58 +1,17 @@
-# dsh-plugin-skill-picker
+# dsh-plugin-skill-picker（自维护定制版）
 
-> 面向 **DeepSeek Harness Web 界面**（`dsh web`）的输入栏技能选择器插件：
-> 在 composer 工具行（model 选择器旁边）加一个「技能」按钮，像选择模型一样
-> 从下拉菜单点选技能，选中后自动把 `/技能名 ` 写入输入框。
-> ⚠️ 第三方社区插件，非 DeepSeek 官方产品。
-> 基于 [`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness) 构建。
+DSH Web 输入栏技能选择器插件，基于 `haozhu11/dsh-plugin-skill-picker`（commit `1850523`）独立维护，已适配 `dsh Web 0.2.2-rc.5+` 并针对高频技能检索与可读性进行全面优化。
 
-## 功能
+## 核心特性
 
--  输入栏工具行右侧「技能」按钮（仿 model 选择器样式），点击弹出技能菜单
--  菜单数据与 `/` slash 菜单同源（`skill.list` RPC），支持搜索过滤（名称/描述，回车选第一项）
--  每个技能名下方显示**中文作用概述**（内置映射表；未收录的新技能自动回退英文原描述）
--  不可被模型调用的技能标注「仅用户 · 」前缀
--  选择后把 `/技能名 ` 写入草稿（自动补空格），可编辑后再发送
--  会话级缓存（single-flight），切换 agent 预设时失效、连接重置时清空
--  中英文双语 UI（跟随 Web 界面当前语言）
+- **清晰中文名 + 一句话摘要**：内置常用 50+ 技能中文名、精简用途与检索同义词；对未知英文长描述自动压缩首句并标注 `EN`，无描述技能友好兜底，悬停可看完整原文。
+- **分类 Tab + 开发阶段排序**：支持 `全部 / ★ 常用 / 开发流程 / 前端与绘图 / 文档办公 / 工具系统` 一键筛选；「开发流程」严格按 **需求对齐 → 规划拆解 → 实现调试 → 验收维护 → 架构/交接复盘** 排序。
+- **智能去重与一键隐藏**：自动同名去重，并将功能重叠的外部技能（如 `docx` vs `office-docx`、`drawio` vs `drawio-skill`）默认折叠进底部「重复 / 备选技能」；支持对任意技能点星标置顶、点眼睛隐藏并持久化到 `localStorage`。
+- **高效交互**：支持中英文/别名搜索、`↑/↓` 键盘导航、`Enter` 确认、已选高亮与点击取消、`Shift/Ctrl+点击` 连续多选、顶部按钮手动刷新技能目录。
 
-## 工作原理
-
-- 纯浏览器端 Cordis client 插件，注册到 composer 工具行插槽 `conversation.input.right`
-- 选中的 `/技能名` 是**普通草稿文本**：宿主侧 `dsh-tool-skill` 在 pre-step 手势边界
-  按空白分词识别 `/技能名` token，并注入渲染后的 `<skill_content>`
-- 因此**无需任何宿主侧改动**：菜单点选与手动键入 `/技能名` 走同一条确定性加载管线
-
-## 环境要求
-
-- 可运行的 `dsh web` profile（DeepSeek Harness ≥ 0.1.0-rc.6）
-- `pnpm`（或带可写缓存的 `npm exec`）
-- Chromium / Firefox 系浏览器
-
-## 使用
-
-1. 启动 `dsh web` 并打开界面。
-2. 点击输入栏右侧的「技能」按钮（model 选择器旁）。
-3. 在菜单中搜索或点选技能——输入框出现 `/技能名 `。
-4. 补充你的问题内容，发送即可（技能说明会自动加载给模型）。
-
-## 开发
+## 开发与构建
 
 ```bash
-git clone <仓库地址> && cd dsh-plugin-skill-picker
-node build.mjs          # 构建一次 → dist/client.js
-node build.mjs --watch  # 监听 src/client.js 变化自动重建
-```
-
-- 平时只需改 `src/client.js`（纯 JS + `React.createElement`，无 JSX/TS）。
-- `dist/client.js` 有意提交进仓库，用户免构建即可安装。
-- 改完 `src/` 后重新构建并重启 `dsh web`（或跑 harness 源码下的 `pnpm run dev:web` watcher 走热更新）。
-- **新增技能的中文概述**：在 `src/client.js` 的 `ZH_DESC` 映射表中补一条（技能名 → 中文概述），未收录的技能自动显示英文原描述。
-
-## 卸载
-
-```bash
-cd ~/.dsh/profiles/web
-pnpm remove dsh-plugin-skill-picker
-# 若手动加过，删除 cordis.patch.yml 里的 ui-skill-picker 行，重启 dsh web
+node build.mjs          # 从 src/client.js 构建 dist/client.js
+node build.mjs --watch  # 监听源码改动自动重建
 ```

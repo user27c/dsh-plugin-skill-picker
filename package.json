@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-skill-picker",
-  "version": "0.1.0-custom.1",
+  "version": "0.2.0-custom.1",
   "description": "Skill picker for the DeepSeek Harness web UI (dsh web): choose a skill from the composer tool row like the model selector, inserting the /skill reference into the draft.",
   "type": "module",
   "main": "index.js",
