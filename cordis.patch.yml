@@ -1,0 +1,6 @@
+# dsh-plugin-skill-picker — bundle patch layer.
+# 启用方式：dsh plugin --profile web add dsh-plugin-skill-picker（或手动在
+# ~/.dsh/profiles/web/cordis.patch.yml 追加相同 insert 行）。
+- insert:
+    - id: ui-skill-picker
+      name: 'dsh-plugin-skill-picker'

@@ -1,0 +1,98 @@
+================================================================================
+DSH Web 输入栏 Skill 选择器插件（dsh-plugin-skill-picker）— 开发总结
+================================================================================
+日期：2026-08-17
+项目：DeepSeek Harness（dsh）Web GUI 客户端插件
+代码备份：本目录（D:\github\dpro）与 D:\deepseek\dsh-plugin-skill-picker 同步
+
+--------------------------------------------------------------------------------
+一、需求
+--------------------------------------------------------------------------------
+给 DeepSeek Harness Web GUI（dsh web，默认 http://127.0.0.1:3080）的输入栏加
+一个"skill 区"：像选择 model 一样点选技能，选中后技能对该条消息生效；技能名
+旁用中文概述作用，以后新增的技能同样适用。
+
+--------------------------------------------------------------------------------
+二、调研结论（DSH 插件机制，与 background 插件相同）
+--------------------------------------------------------------------------------
+1. 浏览器端 client 插件 = npm 包：exports["./client"] 指向浏览器端 bundle，
+   dsh.client 字段声明依赖注入与 platform: "web"；必须同时提供 Node 侧根入口
+   （main + exports["."]，空 apply 占位），否则 cordis-plugin-loader 对每个
+   入口树 entry 的 import() 抛 ERR_PACKAGE_PATH_NOT_EXPORTED，拖垮插件树。
+2. 启用方式：profile 的 cordis.patch.yml（~/.dsh/profiles/web/）追加
+   Loader 行：- insert: [{ id: <行id>, name: <包名> }]；依赖用
+   pnpm add link:<本地路径> 装进 profile 的 node_modules。
+3. 加载链路：Node 侧 dsh-client-modules 扫描已启用 Loader 行里的 dsh.client
+   包，解析 exports["./client"]，把 bundle 哈希写入 window.__DSH_BOOT__，
+   经 /plugins/<包名>/client.js 提供给浏览器；改代码后需重启 dsh web 生效。
+4. 关键调研结论：
+   - composer 工具行插槽：conversation.input.left / .right（list 类型，
+     additive）；model 专属座 conversation.input.model（single）。
+   - 技能数据源：connection.api.skills.list({ sessionId }, signal) →
+     { skills: [{ name, description, modelInvocable }] }，与 '/' slash 菜单
+     同源（ui-skill 插件的既有管线）。
+   - 技能生效机制：宿主侧 dsh-tool-skill 在 pre-step 手势边界识别用户消息中
+     任意位置、以空白为界的 /name token，注入 <skill_content>。因此选择器
+     只需把 /name 文本写入草稿（inputActions.setDraft），无需宿主侧改动。
+   - 会话级标准 kit：session 作用域 slot 组件自动获得 useInput / inputActions
+     / sessionId / useSession / useProjection 等 props；owner 提供 InputZone
+     { session, input } 快照。
+
+--------------------------------------------------------------------------------
+三、实现方案
+--------------------------------------------------------------------------------
+- 纯浏览器端 client 插件，零构建依赖（照 background 插件模式）：
+  - src/client.js 手写（CJS + React.createElement，无 JSX/TS）；
+  - build.mjs 把源码包进 window.__ModuleLoader__.load({ id, factory }) 模板，
+    生成 dist/client.js（约 20.5 KiB，node --check 语法校验通过）。
+- 功能：
+  - 注册 conversation.input.right（id: skill-picker, order: 10），
+    "技能"触发器仿 model 选择器 pill 样式；
+  - 下拉菜单：搜索框（名称/描述过滤，回车选第一项）+ 技能列表（名字 +
+    中文概述，最多 3 行截断）+ 加载/错误/空状态 + 重试；
+  - 选择后 inputActions.setDraft 追加 '/技能名 '（自动补空格），关闭菜单；
+  - 中文概述：内置 ZH_DESC 映射表（23 个技能全覆盖），未收录技能回退英文
+    原描述；描述样式用 label-secondary、3 行截断，比默认更醒目；
+  - 数据缓存：per-session single-flight（照 ui-skill），agent-preset/selected
+    失效、connection/reset 清空；subagent 会话返回空列表；
+  - 中英文双语字典（locale.register 'skillpicker' 命名空间）。
+
+--------------------------------------------------------------------------------
+四、安装步骤（web profile，本机已装好）
+--------------------------------------------------------------------------------
+1. cd ~/.dsh/profiles/web && pnpm add link:D:/deepseek/dsh-plugin-skill-picker
+2. cordis.patch.yml 追加：
+     - insert:
+         - id: ui-skill-picker
+           name: 'dsh-plugin-skill-picker'
+3. 重启 dsh web（Loader 树启动时构建，新插件必须重启）。
+
+--------------------------------------------------------------------------------
+五、验证记录（全部通过）
+--------------------------------------------------------------------------------
+1. Node 侧：import('dsh-plugin-skill-picker') 成功（apply 为 function）；
+   patch YAML 语法校验通过（js-yaml）；/plugins/dsh-plugin-skill-picker/
+   client.js 返回 200；__DSH_BOOT__ 含插件条目。
+2. 浏览器端（puppeteer-core 无头 Edge 实测）：
+   - "技能"按钮渲染成功；点击弹出菜单；23 个技能全部列出；
+   - 点选 algorithmic-art 后草稿写入 "/algorithmic-art "，菜单关闭；
+   - 中文概述显示正确（如 "用 p5.js 创作算法艺术：种子随机 + 交互式
+     参数探索…"）；全程 0 个 JS 控制台错误。
+3. 端到端测试：输入 /pdf + 本地 PDF 路径，pdf 技能内容被正确注入，
+   按 pdf 技能指南用 pdfplumber 成功提取 30 页说明书全文。
+
+--------------------------------------------------------------------------------
+六、运维
+--------------------------------------------------------------------------------
+- 构建：cd dsh-plugin-skill-picker && node build.mjs（--watch 监听）
+- 改代码后：重新 build → 重启 dsh web 生效（若跑 pnpm run dev:web watcher
+  可走 HMR 热更新）。
+- 新增技能中文概述：编辑 src/client.js 的 ZH_DESC 映射表补一条即可。
+- 卸载：pnpm remove dsh-plugin-skill-picker；cordis.patch.yml 删除
+  ui-skill-picker 行；重启。
+- 注意：杀 dsh web 进程（重启）会短暂中断当前 agent 会话的工具通道，
+  属正常现象，kill 本身生效后需手动/脚本重新启动服务器。
+
+================================================================================
+（完）
+================================================================================
