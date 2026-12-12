@@ -82,7 +82,7 @@ window.__ModuleLoader__.load({
 		  '.dssp-option:focus-visible{outline:none}',
 		  '.dssp-titleLine{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}',
 		  '.dssp-title{font-size:13px;line-height:18px;font-weight:600;color:var(--dsw-alias-label-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}',
-		  '.dssp-slug{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}',
+		  '.dssp-slug{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:17px;font-weight:500;color:#7dd3fc;color:light-dark(#0369a1,#7dd3fc);background:rgba(56,189,248,.13);border:1px solid rgba(56,189,248,.28);border-radius:5px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:195px}',
 		  '.dssp-badge{display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:4px;font-size:10px;line-height:16px;font-weight:500;flex:none}',
 		  '.dssp-badgeManual{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);border:1px solid var(--dsw-alias-border-l2)}',
 		  '.dssp-badgeSelected{background:rgba(59,130,246,.16);color:#60a5fa;border:1px solid rgba(59,130,246,.32)}',
