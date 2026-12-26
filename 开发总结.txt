@@ -3,7 +3,7 @@ DSH Web 输入栏 Skill 选择器插件（dsh-plugin-skill-picker）— 开发�
 ================================================================================
 日期：2026-08-17
 项目：DeepSeek Harness（dsh）Web GUI 客户端插件
-代码备份：本目录（D:\github\dpro）与 D:\deepseek\dsh-plugin-skill-picker 同步
+代码备份：已同步至个人 GitHub 仓库 user27c/dsh-plugin-skill-picker
 
 --------------------------------------------------------------------------------
 一、需求
@@ -60,7 +60,7 @@ DSH Web 输入栏 Skill 选择器插件（dsh-plugin-skill-picker）— 开发�
 --------------------------------------------------------------------------------
 四、安装步骤（web profile，本机已装好）
 --------------------------------------------------------------------------------
-1. cd ~/.dsh/profiles/web && pnpm add link:D:/deepseek/dsh-plugin-skill-picker
+1. cd ~/.dsh/profiles/web && pnpm add link:/path/to/dsh-plugin-skill-picker
 2. cordis.patch.yml 追加：
      - insert:
          - id: ui-skill-picker

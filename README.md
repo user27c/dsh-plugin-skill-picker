@@ -1,6 +1,12 @@
 # dsh-plugin-skill-picker（自维护定制版）
 
-DSH Web 输入栏技能选择器插件，基于 `haozhu11/dsh-plugin-skill-picker`（commit `1850523`）独立维护，已适配 `dsh Web 0.2.2-rc.5+` 并针对高频技能检索与可读性进行全面优化。
+> **上游来源说明**：本仓库基于 [`haozhu11/dsh-plugin-skill-picker`](https://github.com/haozhu11/dsh-plugin-skill-picker)（commit `1850523`）改造并独立维护，已适配 `dsh Web 0.2.2-rc.5+`，新增中文元数据、阶段分类排序、智能去重折叠、星标置顶/隐藏与键盘导航。
+
+DSH Web 输入栏技能选择器插件，在输入框右侧提供类似模型选择器的「技能」弹窗，选中后自动将 `/skill-name` 写入草稿并走 DSH 原生技能注入管线。
+
+## 界面预览
+
+![技能选择器弹窗](docs/screenshots/picker.png)
 
 ## 核心特性
 
